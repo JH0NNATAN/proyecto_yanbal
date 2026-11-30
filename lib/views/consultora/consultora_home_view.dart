@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/auth_controller.dart';
 import '../shared/perfil_card.dart';
+import 'catalogo_view.dart';
 
 class ConsultoraHomeView extends StatelessWidget {
   final AuthController controller;
@@ -27,11 +28,20 @@ class ConsultoraHomeView extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           PerfilCard(perfil: perfil),
-          const SizedBox(height: 16),
-          const Text(
-            'Próximamente: catálogo, clientes y pedidos '
-            '(Fases 3 a 5).',
+          const SizedBox(height: 12),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: const Text('Catálogo digital'),
+              subtitle: const Text('Productos, precios y promociones'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CatalogoView()),
+              ),
+            ),
           ),
+          const SizedBox(height: 12),
+          const Text('Próximamente: clientes y pedidos (Fases 4 y 5).'),
         ],
       ),
     );

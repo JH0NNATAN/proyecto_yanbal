@@ -18,6 +18,7 @@ class YanbalApp extends StatefulWidget {
 }
 
 class _YanbalAppState extends State<YanbalApp> {
+  final GlobalKey<NavigatorState> _navegador = GlobalKey<NavigatorState>();
   AuthController? _auth;
 
   @override
@@ -25,13 +26,23 @@ class _YanbalAppState extends State<YanbalApp> {
     super.initState();
     if (widget.configurado && widget.errorInicio == null) {
       final auth = AuthController(AuthService());
+      auth.addListener(_alCambiarAuth);
       _auth = auth;
       auth.iniciar();
     }
   }
 
+  /// Si la sesión se cierra, vuelve a la pantalla raíz (login).
+  void _alCambiarAuth() {
+    final auth = _auth;
+    if (auth != null && auth.estado == EstadoAuth.noAutenticado) {
+      _navegador.currentState?.popUntil((ruta) => ruta.isFirst);
+    }
+  }
+
   @override
   void dispose() {
+    _auth?.removeListener(_alCambiarAuth);
     _auth?.dispose();
     super.dispose();
   }
@@ -41,6 +52,7 @@ class _YanbalAppState extends State<YanbalApp> {
     final auth = _auth;
 
     return MaterialApp(
+      navigatorKey: _navegador,
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
