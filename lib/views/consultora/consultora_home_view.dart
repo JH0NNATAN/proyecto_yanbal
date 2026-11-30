@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../controllers/auth_controller.dart';
 import '../shared/perfil_card.dart';
 import 'catalogo_view.dart';
+import 'clientes_view.dart';
 
 class ConsultoraHomeView extends StatelessWidget {
   final AuthController controller;
@@ -40,8 +41,19 @@ class ConsultoraHomeView extends StatelessWidget {
               ),
             ),
           ),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.people_outline),
+              title: const Text('Mis clientes'),
+              subtitle: const Text('Registrar, consultar y editar clientes'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ClientesView()),
+              ),
+            ),
+          ),
           const SizedBox(height: 12),
-          const Text('Próximamente: clientes y pedidos (Fases 4 y 5).'),
+          const Text('Próximamente: pedidos por cliente (Fase 4B) y envío (Fase 5).'),
         ],
       ),
     );
