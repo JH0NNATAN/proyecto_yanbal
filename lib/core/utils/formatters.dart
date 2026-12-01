@@ -11,3 +11,7 @@ String formatoFechaHora(DateTime fecha) {
   final min = fecha.minute.toString().padLeft(2, '0');
   return '${formatoFecha(fecha)} $h:$min';
 }
+
+/// Número corto de pedido a partir de su id.
+String numeroPedido(String id) =>
+    id.length < 8 ? id.toUpperCase() : id.substring(0, 8).toUpperCase();

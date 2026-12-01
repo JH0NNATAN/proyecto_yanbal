@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/auth_controller.dart';
+import '../shared/pedidos_view.dart';
 import '../shared/perfil_card.dart';
 import 'catalogo_view.dart';
 import 'clientes_view.dart';
@@ -66,7 +67,19 @@ class ConsultoraHomeView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text('Próximamente: historial y seguimiento de pedidos (Fase 6).'),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: const Text('Historial de pedidos'),
+              subtitle: const Text('Consulta el estado de tus pedidos enviados'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const HistorialPedidosView()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text('Próximamente: notificaciones (Fase 6B).'),
         ],
       ),
     );
