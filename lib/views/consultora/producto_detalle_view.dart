@@ -1,17 +1,23 @@
 import 'package:flutter/material.dart';
 
+import '../../controllers/pedido_cliente_controller.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/producto.dart';
 import '../shared/producto_imagen.dart';
+import 'agregar_al_pedido_bar.dart';
 
 class ProductoDetalleView extends StatelessWidget {
   final Producto producto;
   final String? imagenUrl;
 
+  /// Si se indica, se muestra el selector para agregar al pedido de un cliente.
+  final PedidoClienteController? pedido;
+
   const ProductoDetalleView({
     super.key,
     required this.producto,
     required this.imagenUrl,
+    this.pedido,
   });
 
   @override
@@ -96,6 +102,13 @@ class ProductoDetalleView extends StatelessWidget {
               ),
             ],
           ),
+                    if (pedido != null) ...[
+            const SizedBox(height: 16),
+            if (producto.agotado)
+              const Text('Este producto está agotado y no se puede agregar.')
+            else
+              AgregarAlPedidoBar(producto: producto, pedido: pedido!),
+          ],
           if (producto.descripcion != null &&
               producto.descripcion!.isNotEmpty) ...[
             const SizedBox(height: 20),

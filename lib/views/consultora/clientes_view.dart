@@ -4,6 +4,7 @@ import '../../controllers/cliente_controller.dart';
 import '../../models/cliente.dart';
 import '../../services/cliente_service.dart';
 import 'cliente_form_view.dart';
+import 'pedido_cliente_view.dart';
 
 class ClientesView extends StatefulWidget {
   const ClientesView({super.key});
@@ -46,6 +47,12 @@ class _ClientesViewState extends State<ClientesView> {
         ),
       );
     }
+  }
+
+    void _abrirPedido(Cliente cliente) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => PedidoClienteView(cliente: cliente)),
+    );
   }
 
   Future<void> _confirmarEliminar(Cliente cliente) async {
@@ -188,7 +195,7 @@ class _ClientesViewState extends State<ClientesView> {
                       return Card(
                         margin: const EdgeInsets.only(bottom: 8),
                         child: ListTile(
-                          onTap: () => _abrirFormulario(c),
+                          onTap: () => _abrirPedido(c),
                           leading: CircleAvatar(
                             backgroundColor: tema.colorScheme.primaryContainer,
                             foregroundColor:

@@ -45,7 +45,7 @@ class ConsultoraHomeView extends StatelessWidget {
             child: ListTile(
               leading: const Icon(Icons.people_outline),
               title: const Text('Mis clientes'),
-              subtitle: const Text('Registrar, consultar y editar clientes'),
+              subtitle: const Text('Clientes y sus pedidos'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const ClientesView()),

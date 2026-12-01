@@ -61,4 +61,14 @@ class Validators {
     if ((valor?.trim().length ?? 0) > 300) return 'Máximo 300 caracteres';
     return null;
   }
-}
+
+  static String? cantidad(String? valor, {required int maximo}) {
+    final texto = valor?.trim() ?? '';
+    if (texto.isEmpty) return 'Ingresa la cantidad';
+    final n = int.tryParse(texto);
+    if (n == null) return 'Ingresa un número entero';
+    if (n < 1) return 'La cantidad debe ser mayor a 0';
+    if (n > maximo) return 'Máximo permitido: $maximo';
+    return null;
+  }
+} 

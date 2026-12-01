@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/catalogo_controller.dart';
+import '../../controllers/pedido_cliente_controller.dart';
 import '../../core/utils/formatters.dart';
 import '../../services/catalogo_service.dart';
 import 'producto_card.dart';
 import 'producto_detalle_view.dart';
 
 class CatalogoView extends StatefulWidget {
-  const CatalogoView({super.key});
+  /// Si se indica, el catálogo funciona en modo selección para ese pedido.
+  final PedidoClienteController? pedido;
+
+  const CatalogoView({super.key, this.pedido});
 
   @override
   State<CatalogoView> createState() => _CatalogoViewState();
@@ -34,7 +38,11 @@ class _CatalogoViewState extends State<CatalogoView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Catálogo digital')),
+            appBar: AppBar(
+        title: Text(
+          widget.pedido == null ? 'Catálogo digital' : 'Agregar al pedido',
+        ),
+      ),
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) {
@@ -185,9 +193,10 @@ class _CatalogoViewState extends State<CatalogoView> {
                         imagenUrl: url,
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (_) => ProductoDetalleView(
+                              builder: (_) => ProductoDetalleView(
                               producto: producto,
                               imagenUrl: url,
+                              pedido: widget.pedido,
                             ),
                           ),
                         ),
