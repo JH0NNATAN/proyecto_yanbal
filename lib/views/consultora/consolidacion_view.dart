@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../controllers/consolidacion_controller.dart';
+import '../../controllers/notificaciones_controller.dart';
 import '../../core/utils/formatters.dart';
 import '../../services/catalogo_service.dart';
 import '../../services/consolidacion_service.dart';
 import 'confirmacion_envio_view.dart';
 
 class ConsolidacionView extends StatefulWidget {
-  const ConsolidacionView({super.key});
+  /// Opcional: para registrar el aviso de confirmación de recepción.
+  final NotificacionesController? notificaciones;
+
+  const ConsolidacionView({super.key, this.notificaciones});
 
   @override
   State<ConsolidacionView> createState() => _ConsolidacionViewState();
@@ -65,6 +69,7 @@ class _ConsolidacionViewState extends State<ConsolidacionView> {
 
     final pedido = c.resultado;
     if (error == null && pedido != null) {
+      widget.notificaciones?.confirmarRecepcion(pedido);
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(
           builder: (_) => ConfirmacionEnvioView(
