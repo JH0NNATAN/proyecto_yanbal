@@ -5,3 +5,9 @@ String formatoFecha(DateTime fecha) {
   final m = fecha.month.toString().padLeft(2, '0');
   return '$d/$m/${fecha.year}';
 }
+
+String formatoFechaHora(DateTime fecha) {
+  final h = fecha.hour.toString().padLeft(2, '0');
+  final min = fecha.minute.toString().padLeft(2, '0');
+  return '${formatoFecha(fecha)} $h:$min';
+}

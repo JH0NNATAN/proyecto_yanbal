@@ -4,6 +4,7 @@ import '../../controllers/auth_controller.dart';
 import '../shared/perfil_card.dart';
 import 'catalogo_view.dart';
 import 'clientes_view.dart';
+import 'consolidacion_view.dart';
 
 class ConsultoraHomeView extends StatelessWidget {
   final AuthController controller;
@@ -53,7 +54,19 @@ class ConsultoraHomeView extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Text('Próximamente: pedidos por cliente (Fase 4B) y envío (Fase 5).'),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.send_outlined),
+              title: const Text('Consolidar y enviar pedido'),
+              subtitle: const Text('Resumen de tus clientes y envío a la empresa'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const ConsolidacionView()),
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Text('Próximamente: historial y seguimiento de pedidos (Fase 6).'),
         ],
       ),
     );
