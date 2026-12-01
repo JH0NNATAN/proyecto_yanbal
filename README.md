@@ -1,7 +1,7 @@
 # Yanbal Bolivia – App móvil de pedidos para consultoras
 
 > **Único README del proyecto.** Es la bitácora técnica y la memoria de continuidad. Al abrir una conversación nueva con Claude web: pegar este README + los archivos de código necesarios + resultados de pruebas. Se reemplaza completo al cerrar cada fase.
-> Última actualización: 30/11/2026 (cierre de Fase 3)
+> Última actualización: 30/11/2026 (cierre de Fase 4)
 
 ## 1. Descripción general
 App móvil Android con catálogo digital, registro y envío de pedidos en línea y notificaciones de estado, con arquitectura cliente-servidor y metodología Scrum, para las consultoras de Yanbal Bolivia (Llallagua, Potosí).
@@ -27,22 +27,23 @@ D:\yanbal_pedidos
 ├─ .vscode\launch.json            (ejecuta con --dart-define-from-file=env.json)
 ├─ env.json                       (NO se sube a Git; URL y anon/publishable key)
 ├─ env.example.json
-├─ supabase\ schema.sql, grants.sql, seed.sql
+├─ supabase\ schema.sql, grants.sql, seed.sql, migracion_001_clientes.sql, pruebas_rls.sql
 ├─ lib\
-│   ├─ main.dart, app.dart        (app.dart: AuthController, AuthGate, vuelve al login si se cierra sesión)
+│   ├─ main.dart, app.dart
 │   ├─ core\config\app_config.dart
 │   ├─ core\constants\app_constants.dart     (Roles, EstadosPedido, bucket)
 │   ├─ core\theme\app_theme.dart
 │   ├─ core\utils\ json_utils.dart, validators.dart, formatters.dart
 │   ├─ models\ perfil, campana, producto, cliente, pedido, pedido_cliente
-│   ├─ services\ supabase_service.dart, auth_service.dart, catalogo_service.dart
-│   ├─ controllers\ conexion_controller.dart, auth_controller.dart, catalogo_controller.dart
+│   ├─ services\ supabase_service, auth_service, catalogo_service, cliente_service, pedido_cliente_service
+│   ├─ controllers\ conexion_, auth_, catalogo_, cliente_, pedido_cliente_controller
 │   └─ views\
-│       ├─ auth\ login_view.dart, auth_gate.dart
-│       ├─ consultora\ consultora_home_view.dart, catalogo_view.dart, producto_card.dart, producto_detalle_view.dart
-│       ├─ admin\ admin_home_view.dart
-│       └─ shared\ estado_conexion_view.dart, perfil_card.dart, producto_imagen.dart
-└─ test\ widget_test.dart, models_test.dart, auth_test.dart, catalogo_controller_test.dart
+│       ├─ auth\ login_view, auth_gate
+│       ├─ consultora\ consultora_home_view, catalogo_view, producto_card, producto_detalle_view,
+│       │              clientes_view, cliente_form_view, pedido_cliente_view, agregar_al_pedido_bar
+│       ├─ admin\ admin_home_view
+│       └─ shared\ estado_conexion_view, perfil_card, producto_imagen
+└─ test\ widget_test, models_test, auth_test, catalogo_controller_test, clientes_test, pedido_cliente_controller_test
 ```
 
 ## 6. Configuración del entorno
@@ -50,57 +51,59 @@ D:\yanbal_pedidos
 
 ## 7. Configuración de Supabase
 1. Proyecto Supabase creado por el desarrollador.
-2. SQL Editor, en este orden: `schema.sql` → `grants.sql` → crear usuarios → `seed.sql` (ya ejecutados).
-3. Usuarios (Authentication → Users, con *Auto Confirm User*): `consultora.demo@example.com` y `admin.demo@example.com`. Las contraseñas las guarda el desarrollador (no se comparten). `seed.sql` convierte al segundo en administrador.
+2. SQL Editor, en este orden: `schema.sql` → `grants.sql` → crear usuarios → `seed.sql` → `migracion_001_clientes.sql`.
+3. Usuarios (Authentication → Users, con *Auto Confirm User*): `consultora.demo@example.com`, `admin.demo@example.com` y, para la prueba de aislamiento, `consultora2.demo@example.com`. Las contraseñas las guarda el desarrollador (no se comparten). `seed.sql` convierte al admin en administrador.
 4. `env.json` con `SUPABASE_URL` y `SUPABASE_ANON_KEY` (clave anon/publishable; **nunca** `service_role`). En código se usa `publishableKey`.
-5. Imágenes: bucket público `productos` (escritura solo admin). Para asociar una imagen a un producto: subirla en Storage y ejecutar `update public.productos set imagen_path = '<archivo>' where codigo = '<codigo>';`.
+5. Imágenes: bucket público `productos` (escritura solo admin). Para asociar una imagen: subirla en Storage y `update public.productos set imagen_path = '<archivo>' where codigo = '<codigo>';`.
 
 ## 8. Esquema de la base de datos
-Tablas: `perfiles` (rol consultora/administrador), `campanas` (una sola vigente), `productos` (precio, promoción, stock opcional, disponibilidad, imagen), `clientes`, `pedidos` (general; estados Recibido, Verificado, En Preparación, Despachado), `detalle_pedido`, `pedidos_cliente` (borrador/consolidado), `detalle_pedido_cliente`.
+Tablas: `perfiles` (rol consultora/administrador), `campanas` (una sola vigente), `productos` (precio, promoción, stock opcional, disponibilidad, imagen), `clientes` (teléfono único por consultora), `pedidos` (general; estados Recibido, Verificado, En Preparación, Despachado), `detalle_pedido`, `pedidos_cliente` (borrador/consolidado; un borrador por cliente y campaña), `detalle_pedido_cliente`.
 Funciones y triggers:
 - `is_admin()`
 - `handle_new_user()`: todo usuario nuevo nace como consultora.
 - `proteger_perfil()`: impide cambiar rol/estado/id desde la app.
-- `fijar_precio_detalle()`: precio y stock validados en el servidor.
+- `fijar_precio_detalle()`: precio vigente, stock y disponibilidad validados en el servidor.
 - `enviar_pedido(campana_id)`: consolida y valida en una transacción; bloquea filas para evitar envíos duplicados.
 Seguridad: RLS en todas las tablas + GRANTs mínimos (`anon` sin acceso). La consultora no inserta en `pedidos`: solo lo hace `enviar_pedido`. El administrador solo puede actualizar la columna `estado` de `pedidos`.
 
 ## 9. Módulos implementados
 - Módulo 1 (Autenticación y sesiones): completado.
 - Módulo 2 (Catálogo digital): completado.
+- Módulo 3 (Gestión de clientes): completado.
+- Módulo 4 (Registro y gestión de pedidos por cliente): completado.
 
 ## 10. Módulos que faltan
-Clientes y Pedidos (Fase 4), Consolidación y envío (Fase 5), Administración y Notificaciones (Fase 6).
+Consolidación y envío (Fase 5), Administración y Notificaciones (Fase 6), historial y seguimiento de la consultora (Fase 6), integración y APK (Fase 7).
 
 ## 11. Funcionalidades que ya funcionan
-- Conexión con Supabase (credenciales por `--dart-define`).
-- Login con validación y mensajes de error; sesión persistente; redirección por rol; bloqueo de cuentas sin perfil o desactivadas.
-- Catálogo de la campaña vigente leído de PostgreSQL: búsqueda por nombre o código, filtro por categoría, precios, promociones (precio rebajado y original tachado), etiqueta de agotado, detalle del producto, pull-to-refresh y estados de carga, error y vacío.
-- Imágenes desde Supabase Storage con ícono de reemplazo si no hay imagen.
+- Login con validación, sesión persistente, redirección por rol.
+- Catálogo con búsqueda, filtro por categoría, promociones, agotados, detalle e imágenes desde Storage.
+- Clientes: registrar, consultar, buscar, editar y eliminar (no se puede eliminar uno con pedidos); teléfono celular boliviano validado y sin duplicados.
+- Pedido por cliente (borrador): agregar productos desde el catálogo con cantidad validada, sumar a un producto repetido, subir/bajar cantidad, quitar, vaciar; precios, subtotales y total calculados por el servidor; reglas de stock y disponibilidad validadas en app y en servidor.
+- Aislamiento por consultora verificado con RLS.
 
 ## 12. Parcialmente implementado
-Panel de la consultora (perfil, acceso al catálogo); panel del administrador es base mínima (perfil + cerrar sesión).
+Panel del administrador es base mínima (perfil + cerrar sesión).
 
 ## 13. No implementado
-Clientes, pedidos, consolidación, administración de pedidos, notificaciones, APK.
+Consolidación y envío, historial, seguimiento, panel administrativo de pedidos, notificaciones, APK. El stock de productos no se descuenta al enviar pedidos (el control de inventario está fuera de alcance).
 
 ## 14. Validaciones realizadas
-Login: correo vacío, formato inválido, contraseña vacía, credenciales incorrectas. Catálogo: sin resultados de búsqueda, sin campaña vigente, error de red.
+Login (correo, contraseña, credenciales); clientes (nombre, teléfono, duplicado, longitudes); pedidos (cantidad vacía, no numérica, 0, mayor al máximo, exceso de stock, producto agotado, suma con lo ya pedido).
 
 ## 15. Pruebas ejecutadas
 | Prueba | Resultado |
 |---|---|
-| `flutter doctor` | OK |
 | `flutter analyze` | OK (sin issues) |
-| `flutter test` (13 pruebas: configuración, modelos, validadores, login, controlador del catálogo) | OK |
+| `flutter test` (28 pruebas: configuración, modelos, validadores, login, catálogo, clientes, pedido por cliente) | OK |
 | Conexión real con Supabase; seed con 12 productos DEMO | OK |
-| Login manual (6 casos) | Reportado sin fallos |
-| Catálogo manual (8 casos: lista, promociones, agotado, búsqueda, filtro, sin resultados, detalle, cierre de sesión dentro del catálogo) | Reportado sin fallos |
-Pendiente: carga de imágenes reales desde Storage (opcional, no reportada); RLS con datos propios y ajenos (Fase 4).
+| Login, catálogo, clientes (9 casos) y pedidos (10 casos) en dispositivo | Reportado sin fallos (tras corregir el recorte de mensajes de error en el selector de cantidad) |
+| `pruebas_rls.sql` (consultora2 vs datos de consultora1) | OK: 0 clientes, 0 borradores y 0 detalles visibles; inserción a nombre ajeno bloqueada por RLS |
 
 ## 16. Errores conocidos / pendientes
-- Productos DEMO sin imagen (`imagen_path` null) salvo que el desarrollador suba alguna.
-- Búsqueda y filtros se ejecutan en el dispositivo sobre los productos de la campaña vigente.
+- Los productos DEMO no tienen imagen salvo que el desarrollador suba alguna.
+- El stock no se descuenta al enviar (limitación consciente).
+- Historial y seguimiento de pedidos enviados aún no existen.
 
 ## 17. Cómo ejecutar
 `flutter run --dart-define-from-file=env.json`. Iniciar sesión con los usuarios DEMO.
@@ -108,35 +111,38 @@ Pendiente: carga de imágenes reales desde Storage (opcional, no reportada); RLS
 ## 18. Bitácora de Sprints
 
 #### Fase 0 – Análisis del proyecto
-**Estado:** Completado. Proyecto era la plantilla de Flutter; sin Supabase ni dependencias; `flutter doctor` sin incidencias.
+**Estado:** Completado. Proyecto era la plantilla de Flutter; sin Supabase ni dependencias.
 
 #### Fase 1 – Arquitectura y diseño
-**Estado:** Completado. Esquema SQL con RLS, `grants.sql` (omitido en el primer script y corregido tras `permission denied`), estructura MVC, configuración por `--dart-define`, tema, modelos, datos DEMO (12 productos, 2 usuarios). Aviso `anonKey` deprecado resuelto con `publishableKey`.
+**Estado:** Completado. Esquema SQL con RLS, `grants.sql` (omitido al inicio, corregido tras `permission denied`), estructura MVC, configuración por `--dart-define`, tema, modelos, datos DEMO. Aviso `anonKey` deprecado resuelto con `publishableKey`.
 
 #### Fase 2 – Autenticación y roles
-**Estado:** Completado. Login con validaciones, `AuthService`/`AuthController`, `AuthGate`, paneles base por rol, sesión persistente. Archivos: `validators.dart`, `auth_service.dart`, `auth_controller.dart`, `login_view.dart`, `auth_gate.dart`, `perfil_card.dart`, `consultora_home_view.dart`, `admin_home_view.dart`, `auth_test.dart`.
+**Estado:** Completado. Login con validaciones, `AuthService`/`AuthController`, `AuthGate`, paneles base por rol, sesión persistente.
 
 #### Fase 3 – Catálogo digital
+**Estado:** Completado. Campaña vigente y productos desde PostgreSQL, búsqueda y filtros en el dispositivo, promociones, agotados, detalle, imágenes desde Storage.
+
+#### Fase 4 – Clientes y pedidos por cliente
 **Estado:** Completado.
-**Objetivo:** Consultar la campaña vigente y sus productos desde Supabase.
-**Actividades realizadas:** servicio, controlador con búsqueda y filtros, tarjetas, detalle, imágenes desde Storage, navegación desde el panel, retorno al login si se cierra sesión dentro de una pantalla interna.
-**Archivos creados:** `lib/core/utils/formatters.dart`, `lib/services/catalogo_service.dart`, `lib/controllers/catalogo_controller.dart`, `lib/views/shared/producto_imagen.dart`, `lib/views/consultora/{catalogo_view,producto_card,producto_detalle_view}.dart`, `test/catalogo_controller_test.dart`.
-**Archivos modificados:** `lib/views/consultora/consultora_home_view.dart`, `lib/app.dart`.
-**Base de datos:** lectura de `campanas` (vigente) y `productos`.
+**Objetivo:** Registrar clientes y armar pedidos individuales por cliente.
+**Actividades realizadas:** CRUD de clientes con validaciones; migración de teléfono único; pedido en borrador por cliente; catálogo en modo selección; cantidades validadas; totales del servidor; prueba de aislamiento RLS.
+**Archivos creados:** `supabase/migracion_001_clientes.sql`, `supabase/pruebas_rls.sql`, `lib/services/{cliente,pedido_cliente}_service.dart`, `lib/controllers/{cliente,pedido_cliente}_controller.dart`, `lib/views/consultora/{clientes_view,cliente_form_view,pedido_cliente_view,agregar_al_pedido_bar}.dart`, `test/{clientes,pedido_cliente_controller}_test.dart`.
+**Archivos modificados:** `lib/core/utils/validators.dart`, `lib/views/consultora/{catalogo_view,producto_detalle_view,clientes_view,consultora_home_view}.dart`.
+**Base de datos:** `clientes` (CRUD), `pedidos_cliente`, `detalle_pedido_cliente` (inserción, actualización y borrado con RLS y trigger de precios).
 **Pruebas realizadas:** ver sección 15.
-**Problemas encontrados:** ninguno reportado.
-**Pendientes:** ninguno. (El botón "Agregar al pedido" se incorpora en la Fase 4.)
+**Problemas encontrados:** mensaje de validación recortado en el campo de cantidad (resuelto mostrándolo en el cuadro de error de ancho completo).
+**Pendientes:** ninguno.
 
-#### Fase 4 – Clientes y pedidos
-**Estado:** Pendiente. Se entrega en dos partes: 4A clientes, 4B pedidos por cliente.
+#### Fase 5 – Consolidación y envío
+**Estado:** Pendiente. Alcance: resumen de pedidos de clientes, consolidado por producto, total, confirmación, envío con `enviar_pedido`, fecha/hora, confirmación de recepción y bloqueo de doble envío.
 
-#### Fases 5 a 7
+#### Fases 6 y 7
 **Estado:** Pendiente.
 
 ## 19. Próximas tareas
-1. Fase 4A: CRUD de clientes con validaciones.
-2. Fase 4B: pedido por cliente (borrador), agregar productos desde el catálogo, cantidades, totales.
-3. Fase 5: consolidación y envío con `enviar_pedido`.
+1. Fase 5: consolidar y enviar con `enviar_pedido`; validar campaña vigente y fecha de cierre en el servidor.
+2. Fase 6: panel administrativo, cambio de estados, historial y seguimiento de la consultora, notificaciones.
+3. Fase 7: integración, pruebas finales, APK y guion de demostración.
 
 ## 20. Punto exacto donde continuar
-Iniciar la Fase 4A: crear los archivos de clientes, ejecutar la migración SQL de teléfono único, `flutter analyze`, `flutter test` y probar con la consultora DEMO.
+Iniciar la Fase 5: ejecutar `migracion_002_enviar_pedido.sql`, crear los archivos de consolidación y probar el envío con la consultora DEMO.
